@@ -20,7 +20,7 @@
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
 
-  var currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
+  var currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var state = {
@@ -356,6 +356,27 @@
   function hideToast() {
     els.toast.classList.remove('show');
     state.lastDeleted = null;
+  }
+
+    function parseRupiah(text) {
+    var digits = String(text).split(',')[0].replace(/\D/g, '');
+    return digits ? Number(digits) : NaN;
+  }
+
+    function formatRupiahInput(input) {
+    var caret = input.selectionStart || 0;
+    var digitsBeforeCaret = input.value.slice(0, caret).replace(/\D/g, '').length;
+    var digits = input.value.split(',')[0].replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15);
+
+    input.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+
+    var pos = 0;
+    var seen = 0;
+    while (pos < input.value.length && seen < digitsBeforeCaret) {
+      if (/\d/.test(input.value.charAt(pos))) seen++;
+      pos++;
+    }
+    input.setSelectionRange(pos, pos);
   }
 
   function setError(field, errorId, message) {
