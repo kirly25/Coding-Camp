@@ -134,7 +134,7 @@
     state.displayedTotal = to;
 
     if (reduceMotion || from === to) {
-      els.total.textContent = .format(to);
+      els.total.textContent = currency.format(to);
       return;
     }
 
@@ -144,13 +144,13 @@
       if (start === null) start = now;
       var progress = Math.min((now - start) / duration, 1);
       var eased = 1 - Math.pow(1 - progress, 3);
-      els.total.textContent = .format(from + (to - from) * eased);
+      els.total.textContent = currency.format(from + (to - from) * eased);
       if (progress < 1 && state.displayedTotal === to) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
 
     setTimeout(function () {
-      if (state.displayedTotal === to) els.total.textContent = .format(to);
+      if (state.displayedTotal === to) els.total.textContent = currency.format(to);
     }, duration + 50);
   }
 
@@ -170,7 +170,7 @@
 
     els.statCount.textContent = state.transactions.length;
     els.statTop.textContent = total > 0 ? CATEGORIES[top].emoji + ' ' + top : '—';
-    els.statMax.textContent = biggest > 0 ? .format(biggest) : '—';
+    els.statMax.textContent = biggest > 0 ? currency.format(biggest) : '—';
 
     if (state.limit > 0) {
       var ratio = total / state.limit;
