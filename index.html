@@ -63,7 +63,7 @@
             <label class="sr-only" for="limit-input">Spending limit</label>
             <div class="input-prefix input-prefix--hero">
               <span aria-hidden="true">Rp </span>
-              <input type="number" id="limit-input" min="0" step="0.01" inputmode="numeric" placeholder="Set limit">
+              <input type="text" id="limit-input" inputmode="numeric" maxlength="19" autocomplete="off" placeholder="Set limit">
             </div>
             <button type="submit" class="btn btn-ghost">Set</button>
           </form>
@@ -89,7 +89,7 @@
             <label for="amount">Amount</label>
             <div class="input-prefix">
               <span aria-hidden="true">Rp </span>
-              <input type="number" id="amount" min="0" step="0.01" inputmode="numeric" placeholder="0.00">
+              <input type="text" id="amount" inputmode="numeric" maxlength="19" autocomplete="off" placeholder="0">
             </div>
             <p class="error" id="amount-error"></p>
           </div>
