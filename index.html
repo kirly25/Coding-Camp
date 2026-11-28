@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track your daily spending with a simple expense and budget visualizer.">
+  <meta name="theme-color" content="#17171c">
+  <title>Expense &amp; Budget Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ebv-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Expense &amp; Budget Visualizer</h1>
+        <p class="greeting" id="greeting">Track where your money goes</p>
+      </div>
+    </div>
+    <button id="theme-toggle" class="theme-switch" type="button" aria-label="Switch to dark mode">
+      <span class="knob" aria-hidden="true"><span class="theme-icon">☀️</span></span>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Total balance -->
+    <section class="hero" id="balance-card" style="--d: 0">
+      <div class="hero-top">
+        <p class="hero-label">Total Balance</p>
+        <span class="badge" id="limit-badge" hidden>Over limit</span>
+      </div>
+      <p class="hero-amount" id="total-balance" aria-live="polite">$0.00</p>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-label">Transactions</span>
+          <span class="stat-value" id="stat-count">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Top category</span>
+          <span class="stat-value" id="stat-top">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Biggest expense</span>
+          <span class="stat-value" id="stat-max">—</span>
+        </div>
+      </div>
+
+      <div class="limit">
+        <div class="limit-row">
+          <p class="limit-text" id="limit-text">No spending limit set</p>
+          <form class="limit-form" id="limit-form" novalidate>
+            <label class="sr-only" for="limit-input">Spending limit</label>
+            <div class="input-prefix input-prefix--hero">
+              <span aria-hidden="true">$</span>
+              <input type="number" id="limit-input" min="0" step="0.01" inputmode="decimal" placeholder="Set limit">
+            </div>
+            <button type="submit" class="btn btn-ghost">Set</button>
+          </form>
+        </div>
+        <div class="limit-bar" aria-hidden="true">
+          <div class="limit-fill" id="limit-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Form -->
+      <section class="card form-card" style="--d: 1">
+        <h2>Add Transaction</h2>
+        <form id="transaction-form" novalidate>
+          <div class="field">
+            <label for="item-name">Item Name</label>
+            <input type="text" id="item-name" maxlength="60" placeholder="e.g. Nasi goreng" autocomplete="off">
+            <p class="error" id="item-name-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount</label>
+            <div class="input-prefix">
+              <span aria-hidden="true">$</span>
+              <input type="number" id="amount" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            </div>
+            <p class="error" id="amount-error"></p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Category</legend>
+            <div class="chips" id="category-chips">
+              <label class="chip" style="--c: #ff8a3d">
+                <input type="radio" name="category" value="Food">
+                <span class="chip-emoji" aria-hidden="true">🍜</span> Food
+              </label>
+              <label class="chip" style="--c: #3d8bff">
+                <input type="radio" name="category" value="Transport">
+                <span class="chip-emoji" aria-hidden="true">🚌</span> Transport
+              </label>
+              <label class="chip" style="--c: #b25cff">
+                <input type="radio" name="category" value="Fun">
+                <span class="chip-emoji" aria-hidden="true">🎮</span> Fun
+              </label>
+            </div>
+            <p class="error" id="category-error"></p>
+          </fieldset>
+
+          <button type="submit" class="btn btn-primary">
+            <span aria-hidden="true">＋</span> Add Transaction
+          </button>
+        </form>
+      </section>
+
+      <!-- List Transaksi -->
+      <section class="card list-card" style="--d: 2">
+        <div class="card-head">
+          <h2>Transactions <span class="pill" id="list-count">0</span></h2>
+          <label class="sr-only" for="sort-select">Sort transactions</label>
+          <select id="sort-select" class="sort-select">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="amount-desc">Highest amount</option>
+            <option value="amount-asc">Lowest amount</option>
+            <option value="category">Category (A–Z)</option>
+          </select>
+        </div>
+        <ul class="tx-list" id="transaction-list"></ul>
+        <div class="empty" id="list-empty">
+          <span class="empty-icon" aria-hidden="true">🧾</span>
+          <p>No transactions yet.</p>
+          <p class="empty-sub">Add your first expense to get started.</p>
+        </div>
+      </section>
+
+      <!-- Chart -->
+      <section class="card chart-card" style="--d: 3">
+        <h2>Spending by Category</h2>
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="category-chart" aria-label="Pie chart of spending by category" role="img"></canvas>
+        </div>
+        <ul class="legend" id="chart-legend"></ul>
+        <div class="empty" id="chart-empty">
+          <span class="empty-icon" aria-hidden="true">📊</span>
+          <p id="chart-empty-text">Your spending chart will appear here.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button type="button" class="toast-undo" id="toast-undo" hidden>Undo</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
